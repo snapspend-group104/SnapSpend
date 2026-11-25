@@ -11,14 +11,29 @@ import FirebaseCore
 @main
 struct SnapSpendApp: App {
 
+    @State private var authManager: AuthManager
+
     init() {
         // Configure Firebase when the app starts
         FirebaseApp.configure()
+
+        // Has to be created after FirebaseApp.configure()
+        authManager = AuthManager()
     }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            if authManager.user != nil {
+
+                // There is a logged in user
+                ContentView()
+                    .environment(authManager)
+            } else {
+
+                // No logged in user, show the login screen
+                LoginView()
+                    .environment(authManager)
+            }
         }
     }
 }

@@ -8,12 +8,15 @@
 import SwiftUI
 
 struct ContentView: View {
+
+    @Environment(AuthManager.self) var authManager
+
     var body: some View {
-        VStack {
-            Image(systemName: "doc.text.viewfinder")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("SnapSpend")
+        VStack(spacing: 12) {
+            Text("Logged in as \(authManager.userEmail ?? "")")
+            Button("Log Out") {
+                authManager.signOut()
+            }
         }
         .padding()
     }
@@ -21,4 +24,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
+        .environment(AuthManager(isMocked: true))
 }
