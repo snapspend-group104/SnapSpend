@@ -30,7 +30,7 @@ struct MainTabView: View {
                     Label("Insights", systemImage: "chart.pie")
                 }
 
-            Text("Profile")
+            ProfileView()
                 .tabItem {
                     Label("Profile", systemImage: "person.crop.circle")
                 }
