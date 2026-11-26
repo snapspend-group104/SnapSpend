@@ -13,6 +13,7 @@ COP 4655 - iOS Mobile App Development, Florida Atlantic University, Fall 2026
 2. [Product Spec](#Product-Spec)
 3. [Wireframes](#Wireframes)
 4. [Schema](#Schema)
+5. [Build Progress](#Build-Progress)
 
 ## Overview
 
@@ -35,50 +36,50 @@ SnapSpend is a personal expense tracker. Instead of typing every expense, the us
 
 **Required Must-have Stories**
 
-* User can create a new account with email and password
-* User can log in and stays logged in after closing the app
-* User can log out
-* User can add an expense by taking a photo of a receipt (or choosing one from the photo library)
-* App reads the total from the receipt photo and fills in the amount, and the user can edit it
-* User can enter the merchant, pick a category and change the date of an expense
-* User can see a list of their expenses, newest first, with this month's total at the top
-* User can tap an expense to see its details and the receipt photo
-* User can delete an expense
-* User's name and Z number are shown in the app (Profile screen)
+- [x] User can create a new account with email and password
+- [x] User can log in and stays logged in after closing the app
+- [x] User can log out
+- [x] User can add an expense by taking a photo of a receipt (or choosing one from the photo library)
+- [ ] App reads the total from the receipt photo and fills in the amount, and the user can edit it
+- [x] User can enter the merchant, pick a category and change the date of an expense
+- [x] User can see a list of their expenses, newest first, with this month's total at the top
+- [x] User can tap an expense to see its details and the receipt photo
+- [x] User can delete an expense
+- [x] User's name and Z number are shown in the app (Profile screen)
 
 **Optional Nice-to-have Stories**
 
-* User can see a chart of this month's spending by category (Swift Charts)
-* User can set a monthly budget and see a progress bar of how much is left
-* App saves the location of the purchase and the detail screen shows it on a map
-* User can search expenses by merchant and filter by category
-* User can edit an expense after saving it
-* User can add an expense in another currency and it is converted to USD with a currency API
-* User can export the month's expenses as a CSV file with the share sheet
-* App sends a notification when the user goes over 80% of the budget
+- [ ] User can see a chart of this month's spending by category (Swift Charts)
+- [ ] User can set a monthly budget and see a progress bar of how much is left
+- [ ] App saves the location of the purchase and the detail screen shows it on a map
+- [ ] User can search expenses by merchant and filter by category
+- [ ] User can edit an expense after saving it
+- [ ] User can add an expense in another currency and it is converted to USD with a currency API
+- [ ] User can export the month's expenses as a CSV file with the share sheet
+- [ ] App sends a notification when the user goes over 80% of the budget
 
 ### 2. Screen Archetypes
 
-- [ ] **Login Screen**
+- [x] **Login Screen**
   * User can log in
-- [ ] **Sign Up Screen**
+- [x] **Sign Up Screen**
   * User can create a new account with email and password
-- [ ] **Expenses Screen (Home)**
+- [x] **Expenses Screen (Home)**
   * User can see a list of their expenses, newest first, with this month's total at the top
   * User can delete an expense (swipe to delete)
   * (Optional) User can search expenses and filter by category
-- [ ] **Add Expense Screen**
+- [x] **Add Expense Screen**
   * User can add an expense by taking a photo of a receipt or choosing one from the library
   * App reads the total from the receipt photo, the user can edit it
   * User can enter the merchant, pick a category and change the date
-- [ ] **Expense Detail Screen**
+- [x] **Expense Detail Screen**
   * User can see the details and the receipt photo of an expense
   * User can delete an expense
   * (Optional) Map with the location of the purchase, edit the expense
 - [ ] **Insights Screen**
   * (Optional) Chart of spending by category
   * (Optional) Monthly budget with a progress bar
-- [ ] **Profile Screen**
+- [x] **Profile Screen**
   * User's name and Z number
   * User can log out
   * (Optional) User can set the monthly budget, export CSV
@@ -87,28 +88,28 @@ SnapSpend is a personal expense tracker. Instead of typing every expense, the us
 
 **Tab Navigation** (Tab to Screen)
 
-- [ ] Expenses
-- [ ] Insights
-- [ ] Profile
+- [x] Expenses
+- [x] Insights
+- [x] Profile
 
 **Flow Navigation** (Screen to Screen)
 
-- [ ] **Login Screen**
+- [x] **Login Screen**
   * Leads to **Expenses Screen** (after logging in)
   * Leads to **Sign Up Screen**
-- [ ] **Sign Up Screen**
+- [x] **Sign Up Screen**
   * Leads to **Expenses Screen** (after creating the account)
   * Leads back to **Login Screen**
-- [ ] **Expenses Screen**
+- [x] **Expenses Screen**
   * Leads to **Add Expense Screen** (+ button, opens as a sheet)
   * Leads to **Expense Detail Screen** (tap an expense)
-- [ ] **Add Expense Screen**
+- [x] **Add Expense Screen**
   * Leads back to **Expenses Screen** (Save or Cancel)
-- [ ] **Expense Detail Screen**
+- [x] **Expense Detail Screen**
   * Leads back to **Expenses Screen** (back button, or after deleting)
-- [ ] **Insights Screen**
+- [x] **Insights Screen**
   * None (tab)
-- [ ] **Profile Screen**
+- [x] **Profile Screen**
   * Leads to **Login Screen** (after logging out)
 
 ## Wireframes
@@ -171,3 +172,20 @@ Clickable prototype made with HTML (open `prototype/index.html` in a browser):
 - Insights / Profile Screens
   - `[GET]` / `[PUT]` `users/{uid}` to read and update the monthly budget
 - (Optional) Currency conversion: `[GET] https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD` (free, no API key)
+
+## Build Progress
+
+### Sprint 1 (Milestone 2)
+
+Done in Sprint 1 (issues and progress are on the [SnapSpend Sprint Board](https://github.com/orgs/snapspend-group104/projects/1)):
+
+- Sign up, log in and log out with Firebase Authentication, the user stays logged in after closing the app
+- Expenses saved in Firestore, each user only sees their own expenses
+- Add an expense with a receipt photo from the library (or the camera on a real phone), amount, merchant, category and date
+- List of expenses, newest first, with this month's total, swipe to delete
+- Detail screen with the receipt photo and delete
+- Insights tab with the total by category and Profile tab with my name and Z number
+
+Next sprint: read the total from the receipt photo with Vision, the chart with Swift Charts, the monthly budget and the map.
+
+<img src="progress/sprint1.gif" width=300>
