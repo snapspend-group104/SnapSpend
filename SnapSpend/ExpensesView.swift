@@ -71,10 +71,19 @@ struct ExpenseRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: expense.category.icon)
-                .foregroundStyle(.white)
-                .frame(width: 40, height: 40)
-                .background(RoundedRectangle(cornerRadius: 8).fill(expense.category.color.gradient))
+            // Receipt thumbnail, or the category icon if there is no photo
+            if let data = expense.receiptImage, let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 40, height: 40)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            } else {
+                Image(systemName: expense.category.icon)
+                    .foregroundStyle(.white)
+                    .frame(width: 40, height: 40)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(expense.category.color.gradient))
+            }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(expense.merchant)

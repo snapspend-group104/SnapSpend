@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import PhotosUI
 
 struct AddExpenseView: View {
 
@@ -13,6 +14,8 @@ struct AddExpenseView: View {
     @Environment(ExpenseManager.self) var expenseManager
     @Environment(\.dismiss) private var dismiss
 
+    @State private var receiptImage: UIImage?
+    @State private var selectedPhoto: PhotosPickerItem?
 
     @State private var amountText: String = ""
     @State private var merchant: String = ""
@@ -30,6 +33,10 @@ struct AddExpenseView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("Receipt") {
+                    receiptSection
+                }
+
                 Section("Details") {
                     HStack {
                         Text("$")
@@ -66,6 +73,36 @@ struct AddExpenseView: View {
                     .accessibilityIdentifier("saveExpenseButton")
                 }
             }
+            .onChange(of: selectedPhoto) {
+                loadSelectedPhoto()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var receiptSection: some View {
+        if let receiptImage {
+            Image(uiImage: receiptImage)
+                .resizable()
+                .scaledToFit()
+                .frame(maxHeight: 220)
+                .frame(maxWidth: .infinity)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .accessibilityIdentifier("receiptPreview")
+        }
+
+        PhotosPicker(selection: $selectedPhoto, matching: .images) {
+            Label("Choose from Library", systemImage: "photo.on.rectangle")
+        }
+        .accessibilityIdentifier("choosePhotoButton")
+    }
+
+    private func loadSelectedPhoto() {
+        Task {
+            if let data = try? await selectedPhoto?.loadTransferable(type: Data.self),
+               let image = UIImage(data: data) {
+                receiptImage = image
+            }
         }
     }
 
@@ -79,11 +116,23 @@ struct AddExpenseView: View {
             amount: amount,
             category: category,
             date: date,
-            receiptImage: nil,
+            receiptImage: receiptImage?.compressedForUpload(),
             createdAt: .now
         )
         expenseManager.addExpense(expense)
         dismiss()
+    }
+}
+
+extension UIImage {
+    // Firestore documents can't be bigger than 1 MB, so the photo is resized and compressed
+    func compressedForUpload(maxSide: CGFloat = 900) -> Data? {
+        let scale = min(1, maxSide / max(size.width, size.height))
+        let newSize = CGSize(width: size.width * scale, height: size.height * scale)
+        let resized = UIGraphicsImageRenderer(size: newSize).image { _ in
+            draw(in: CGRect(origin: .zero, size: newSize))
+        }
+        return resized.jpegData(compressionQuality: 0.5)
     }
 }
 
