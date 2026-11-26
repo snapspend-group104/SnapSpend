@@ -25,8 +25,8 @@ struct SnapSpendApp: App {
         WindowGroup {
             if authManager.user != nil {
 
-                // There is a logged in user
-                ContentView()
+                // There is a logged in user, show the tabs
+                MainTabView()
                     .environment(authManager)
             } else {
 
