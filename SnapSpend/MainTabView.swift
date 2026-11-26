@@ -25,7 +25,7 @@ struct MainTabView: View {
                     Label("Expenses", systemImage: "list.bullet.rectangle")
                 }
 
-            Text("Insights")
+            InsightsView()
                 .tabItem {
                     Label("Insights", systemImage: "chart.pie")
                 }
