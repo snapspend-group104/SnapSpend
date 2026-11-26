@@ -38,7 +38,9 @@ struct ExpensesView: View {
                     }
 
                     ForEach(expenseManager.expenses) { expense in
-                        ExpenseRow(expense: expense)
+                        NavigationLink(value: expense) {
+                            ExpenseRow(expense: expense)
+                        }
                     }
                     .onDelete { indexSet in
                         for index in indexSet {
@@ -48,6 +50,9 @@ struct ExpensesView: View {
                 }
             }
             .navigationTitle("Expenses")
+            .navigationDestination(for: Expense.self) { expense in
+                ExpenseDetailView(expense: expense)
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
