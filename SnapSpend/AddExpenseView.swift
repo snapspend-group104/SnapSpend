@@ -16,6 +16,7 @@ struct AddExpenseView: View {
 
     @State private var receiptImage: UIImage?
     @State private var selectedPhoto: PhotosPickerItem?
+    @State private var showCamera: Bool = false
 
     @State private var amountText: String = ""
     @State private var merchant: String = ""
@@ -76,6 +77,10 @@ struct AddExpenseView: View {
             .onChange(of: selectedPhoto) {
                 loadSelectedPhoto()
             }
+            .fullScreenCover(isPresented: $showCamera) {
+                CameraView(image: $receiptImage)
+                    .ignoresSafeArea()
+            }
         }
     }
 
@@ -89,6 +94,15 @@ struct AddExpenseView: View {
                 .frame(maxWidth: .infinity)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .accessibilityIdentifier("receiptPreview")
+        }
+
+        // The simulator doesn't have a camera, so the button only shows on a real phone
+        if UIImagePickerController.isSourceTypeAvailable(.camera) {
+            Button {
+                showCamera = true
+            } label: {
+                Label(receiptImage == nil ? "Take Photo" : "Retake Photo", systemImage: "camera")
+            }
         }
 
         PhotosPicker(selection: $selectedPhoto, matching: .images) {
