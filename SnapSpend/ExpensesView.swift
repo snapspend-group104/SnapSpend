@@ -11,6 +11,9 @@ struct ExpensesView: View {
 
     @Environment(ExpenseManager.self) var expenseManager
 
+    // Shows the Add Expense sheet
+    @State private var showAddExpense: Bool = false
+
     var body: some View {
         NavigationStack {
             List {
@@ -45,6 +48,19 @@ struct ExpensesView: View {
                 }
             }
             .navigationTitle("Expenses")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showAddExpense = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityIdentifier("addExpenseButton")
+                }
+            }
+            .sheet(isPresented: $showAddExpense) {
+                AddExpenseView()
+            }
         }
     }
 }
