@@ -18,6 +18,10 @@ struct AddExpenseView: View {
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var showCamera: Bool = false
 
+    // Reading the receipt with OCR
+    @State private var isScanning: Bool = false
+    @State private var scanMessage: String?
+
     @State private var amountText: String = ""
     @State private var merchant: String = ""
     @State private var category: Category = .food
@@ -77,6 +81,9 @@ struct AddExpenseView: View {
             .onChange(of: selectedPhoto) {
                 loadSelectedPhoto()
             }
+            .onChange(of: receiptImage) {
+                scanReceipt()
+            }
             .fullScreenCover(isPresented: $showCamera) {
                 CameraView(image: $receiptImage)
                     .ignoresSafeArea()
@@ -94,6 +101,19 @@ struct AddExpenseView: View {
                 .frame(maxWidth: .infinity)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .accessibilityIdentifier("receiptPreview")
+
+            if isScanning {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("Reading the receipt...")
+                        .foregroundStyle(.secondary)
+                }
+            } else if let scanMessage {
+                Label(scanMessage, systemImage: "text.viewfinder")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("scanMessage")
+            }
         }
 
         // The simulator doesn't have a camera, so the button only shows on a real phone
@@ -116,6 +136,31 @@ struct AddExpenseView: View {
             if let data = try? await selectedPhoto?.loadTransferable(type: Data.self),
                let image = UIImage(data: data) {
                 receiptImage = image
+            }
+        }
+    }
+
+    // Reads the total and the store from the photo and fills the form, the user can still change them
+    private func scanReceipt() {
+        guard let receiptImage else { return }
+        isScanning = true
+        scanMessage = nil
+
+        Task {
+            let scan = await ReceiptScanner.scan(receiptImage)
+            isScanning = false
+
+            if let total = scan.total {
+                amountText = String(format: "%.2f", total)
+            }
+            if let store = scan.merchant, merchant.isEmpty {
+                merchant = store
+            }
+
+            if scan.total == nil && scan.merchant == nil {
+                scanMessage = "Couldn't read this receipt, type the details below"
+            } else {
+                scanMessage = "Filled in from the receipt, check that it's right"
             }
         }
     }
