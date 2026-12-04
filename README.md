@@ -14,6 +14,7 @@ COP 4655 - iOS Mobile App Development, Florida Atlantic University, Fall 2026
 3. [Wireframes](#Wireframes)
 4. [Schema](#Schema)
 5. [Build Progress](#Build-Progress)
+6. [Demo Video](#Demo-Video)
 
 ## Overview
 
@@ -40,7 +41,7 @@ SnapSpend is a personal expense tracker. Instead of typing every expense, the us
 - [x] User can log in and stays logged in after closing the app
 - [x] User can log out
 - [x] User can add an expense by taking a photo of a receipt (or choosing one from the photo library)
-- [ ] App reads the total from the receipt photo and fills in the amount, and the user can edit it
+- [x] App reads the total from the receipt photo and fills in the amount, and the user can edit it
 - [x] User can enter the merchant, pick a category and change the date of an expense
 - [x] User can see a list of their expenses, newest first, with this month's total at the top
 - [x] User can tap an expense to see its details and the receipt photo
@@ -49,11 +50,11 @@ SnapSpend is a personal expense tracker. Instead of typing every expense, the us
 
 **Optional Nice-to-have Stories**
 
-- [ ] User can see a chart of this month's spending by category (Swift Charts)
-- [ ] User can set a monthly budget and see a progress bar of how much is left
-- [ ] App saves the location of the purchase and the detail screen shows it on a map
-- [ ] User can search expenses by merchant and filter by category
-- [ ] User can edit an expense after saving it
+- [x] User can see a chart of this month's spending by category (Swift Charts)
+- [x] User can set a monthly budget and see a progress bar of how much is left
+- [x] App saves the location of the purchase and the detail screen shows it on a map
+- [x] User can search expenses by merchant and filter by category
+- [x] User can edit an expense after saving it
 - [ ] User can add an expense in another currency and it is converted to USD with a currency API
 - [ ] User can export the month's expenses as a CSV file with the share sheet
 - [ ] App sends a notification when the user goes over 80% of the budget
@@ -76,13 +77,12 @@ SnapSpend is a personal expense tracker. Instead of typing every expense, the us
   * User can see the details and the receipt photo of an expense
   * User can delete an expense
   * (Optional) Map with the location of the purchase, edit the expense
-- [ ] **Insights Screen**
+- [x] **Insights Screen**
   * (Optional) Chart of spending by category
-  * (Optional) Monthly budget with a progress bar
 - [x] **Profile Screen**
   * User's name and Z number
   * User can log out
-  * (Optional) User can set the monthly budget, export CSV
+  * (Optional) User can set the monthly budget
 
 ### 3. Navigation
 
@@ -130,8 +130,6 @@ Clickable prototype made with HTML (open `prototype/index.html` in a browser):
 
 ## Schema
 
-[This section will be completed in Unit 9]
-
 ### Models
 
 **User** (Firebase Authentication + `users` collection)
@@ -140,7 +138,8 @@ Clickable prototype made with HTML (open `prototype/index.html` in a browser):
 |---------------|--------|-------------------------------------------|
 | uid           | String | unique id of the user (from Firebase Auth) |
 | email         | String | user's email, used to log in              |
-| monthlyBudget | Double | (optional) budget for the month in USD    |
+
+The monthly budget is saved on the phone with `@AppStorage` (it is only a setting, so it doesn't need to be in Firestore).
 
 **Expense** (`expenses` collection)
 
@@ -162,16 +161,15 @@ Clickable prototype made with HTML (open `prototype/index.html` in a browser):
 - Login / Sign Up Screens
   - `Auth.auth().signIn(withEmail:password:)` and `createUser(withEmail:password:)`
 - Expenses Screen
-  - `[GET]` listen to `expenses` where `userId == currentUser.uid`, ordered by `date` (snapshot listener)
+  - `[GET]` listen to `expenses` where `userId == currentUser.uid` (snapshot listener), sorted by date in the app
   - `[DELETE]` delete an expense document
 - Add Expense Screen
   - `[POST]` save a new document in `expenses`
   - Text recognition runs on the phone with `VNRecognizeTextRequest` (no network)
 - Expense Detail Screen
+  - `[PUT]` edit the expense (same document id, `setData` replaces it)
   - `[DELETE]` delete the expense document
-- Insights / Profile Screens
-  - `[GET]` / `[PUT]` `users/{uid}` to read and update the monthly budget
-- (Optional) Currency conversion: `[GET] https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD` (free, no API key)
+  - The map uses MapKit and the location saved with Core Location (no network calls from the app)
 
 ## Build Progress
 
@@ -189,3 +187,26 @@ Done in Sprint 1 (issues and progress are on the [SnapSpend Sprint Board](https:
 Next sprint: read the total from the receipt photo with Vision, the chart with Swift Charts, the monthly budget and the map.
 
 <img src="progress/sprint1.gif" width=300>
+
+### Sprint 2 (Milestone 3)
+
+Done in Sprint 2:
+
+- **Reads the receipt (OCR):** when you pick or take the receipt photo, Apple's Vision framework reads the text on the phone, the app finds the `TOTAL` line and the store name and fills the form. It also works when the photo is a little tilted, and if it can't read it you type the details by hand
+- The category is guessed from the store name (Chipotle is Food, a gas station is Transport)
+- **Insights chart:** donut chart of this month by category with Swift Charts, the month total in the middle and the percent of each category
+- **Monthly budget:** set it in Profile, the Expenses tab shows a bar with how much is left (green, orange after 80%, red when it's over)
+- **Edit an expense** from the detail screen (it reuses the Add Expense form)
+- **Search** by store and **filter** by category
+- **Map:** the app saves where the expense was added (location when in use) and the detail screen shows it on a map
+- App icon
+
+<img src="progress/sprint2_ocr.gif" width=300>
+
+## Demo Video
+
+Demo of the whole app (3:30, with captions): [progress/demo.mp4](progress/demo.mp4)
+
+If the class repo is not open for you, the same video is in the public copy of the repo: https://github.com/snapspend-group104/SnapSpend/blob/main/progress/demo.mp4
+
+The receipts in the video are test receipts I made for the demo, because the simulator doesn't have a camera.
