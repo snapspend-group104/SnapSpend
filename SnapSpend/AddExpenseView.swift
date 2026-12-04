@@ -155,6 +155,9 @@ struct AddExpenseView: View {
             }
             if let store = scan.merchant, merchant.isEmpty {
                 merchant = store
+                if let guess = Category.guess(for: store) {
+                    category = guess
+                }
             }
 
             if scan.total == nil && scan.merchant == nil {

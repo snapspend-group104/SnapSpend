@@ -38,6 +38,25 @@ enum Category: String, CaseIterable, Identifiable, Codable {
         case .other: return .gray
         }
     }
+
+    // Guesses the category from the name of the store, nil if it doesn't know it
+    static func guess(for merchant: String) -> Category? {
+        let name = merchant.lowercased()
+        let keywords: [Category: [String]] = [
+            .food: ["market", "publix", "chipotle", "starbucks", "mcdonald", "subway", "pizza", "cafe", "coffee", "grill", "restaurant", "taco", "wendy", "dunkin", "panera", "chick-fil-a", "aldi", "trader joe", "whole foods"],
+            .transport: ["fuel", "gas", "shell", "exxon", "chevron", "wawa", "racetrac", "sunoco", "mobil", "citgo", "uber", "lyft", "parking", "tri-rail"],
+            .school: ["fau", "bookstore", "chegg", "office depot", "staples", "university"],
+            .shopping: ["target", "walmart", "amazon", "best buy", "marshalls", "ross", "nike", "apple store", "mall", "cvs", "walgreens"],
+            .bills: ["fpl", "electric", "comcast", "xfinity", "t-mobile", "verizon", "at&t", "water", "rent", "insurance", "netflix", "spotify"]
+        ]
+
+        for category in Category.allCases {
+            if keywords[category, default: []].contains(where: { name.contains($0) }) {
+                return category
+            }
+        }
+        return nil
+    }
 }
 
 // One expense, each one is a document in the "expenses" collection
