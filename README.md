@@ -38,9 +38,10 @@ It shows the running app, the Firebase backend, the AI feature working, a quick 
 3. [Product Spec](#Product-Spec)
 4. [Wireframes](#Wireframes)
 5. [Schema](#Schema)
-6. [Build Progress](#Build-Progress)
-7. [AI Feature](#AI-Feature)
-8. [How to run](#How-to-run)
+6. [Sprint Planning](#Sprint-Planning)
+7. [Build Progress](#Build-Progress)
+8. [AI Feature](#AI-Feature)
+9. [How to run](#How-to-run)
 
 ## Overview
 
@@ -206,6 +207,32 @@ The monthly budget is saved on the phone with `@AppStorage` (it is only a settin
   - `[GET] https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD` to convert the amount to USD (free, no API key)
 - Ask Screen (AI)
   - `[POST] https://trussed.eng.fau.edu/provider/generic/chat/completions` with the conversation and the tool definitions, the app runs the tools the model asks for and sends the results back
+
+## Sprint Planning
+
+CodePath asked us to create a GitHub organization for the group project, so the sprint planning lives in my team org **snapspend-group104** (the code is the same in this class repo and in [snapspend-group104/SnapSpend](https://github.com/snapspend-group104/SnapSpend)):
+
+- **Project board:** [SnapSpend Sprint Board](https://github.com/orgs/snapspend-group104/projects/1) (public)
+- **Milestones:** [Sprint 1, Sprint 2, Sprint 3](https://github.com/snapspend-group104/SnapSpend/milestones)
+- **Issues:** [19 issues created from the user stories](https://github.com/snapspend-group104/SnapSpend/issues?q=is%3Aissue), each one assigned to me (I'm the only member of Group 104) and added to a sprint
+
+| Sprint | Unit | Issues |
+|---|---|---|
+| Sprint 1 | Unit 8 (Milestone 2) | #1 - #11: project setup, sign up, log in, log out, tabs, add expense with photo, list, detail, delete, profile |
+| Sprint 2 | Unit 9 (Milestone 3) | #12 - #17: read the total from the receipt (OCR), chart, budget, map, search and filter, edit |
+| Sprint 3 | Unit 10 | #18 - #19: app icon and polish, demo video and final README |
+
+Project board (all issues moved to Done as each sprint was finished):
+
+<img src="progress/planning/board.jpg" width=800>
+
+Milestones:
+
+<img src="progress/planning/milestones.jpg" width=800>
+
+Issues (each one assigned and in its sprint milestone):
+
+<img src="progress/planning/issues.jpg" width=800>
 
 ## Build Progress
 
