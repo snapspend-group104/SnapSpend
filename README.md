@@ -239,6 +239,8 @@ Done in Sprint 2:
 
 <img src="progress/sprint2_ocr.gif" width=300>
 
+Milestone 3 demo video (Demo Day practice run, 3:30): [progress/demo.mp4](progress/demo.mp4)
+
 ### Final (Unit 10)
 
 - Splash screen with my name and Z number
