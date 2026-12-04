@@ -9,7 +9,7 @@ COP 4655 - iOS Mobile App Development, Florida Atlantic University, Fall 2026
 
 ## Video Presentation
 
-**Final demo presentation (4:29): [progress/final_demo.mp4](progress/final_demo.mp4)**
+**Final demo presentation with my narration (4:47): [progress/final_demo.mp4](progress/final_demo.mp4)**
 
 It shows the running app, the Firebase backend, the AI feature working, a quick code walkthrough and the lessons I learned. If the class repo is not open for you, the same video is in the public copy: https://github.com/snapspend-group104/SnapSpend/blob/main/progress/final_demo.mp4
 
@@ -19,8 +19,8 @@ It shows the running app, the Firebase backend, the AI feature working, a quick 
 |---|---|---|
 | Login / Signup with a backend | Firebase Authentication (email + password), stays logged in | 0:09, 2:38 |
 | External API | [Frankfurter](https://frankfurter.dev) exchange rates: expenses in other currencies are converted to USD, and the AI uses it too | 1:10, 2:04 |
-| Backend for data and images | Cloud Firestore: one document per expense with the compressed receipt photo, live snapshot listener | 2:32, 2:59 (Firebase console) |
-| AI integration (FAU Trussed) | "Ask" tab: chat that calls the FAU Trussed gateway with **tool calls** over my app's data (`get_expenses`, `get_month_summary`) and `convert_currency` | 1:56, 2:04, code at 3:47 |
+| Backend for data and images | Cloud Firestore: one document per expense with the compressed receipt photo, live snapshot listener | 2:32, 3:00 (Firebase console) |
+| AI integration (FAU Trussed) | "Ask" tab: chat that calls the FAU Trussed gateway with **tool calls** over my app's data (`get_expenses`, `get_month_summary`) and `convert_currency` | 1:56, 2:04, code at 3:48 |
 | Splash screen with name and Z number | `SplashView` when the app opens | 0:05 |
 | Login / Signup screen | `LoginView`, `SignUpView` | 0:09 |
 | Summary page | Insights tab (Swift Charts donut by category) and the month total + budget at the top of Expenses | 1:44, 1:52 |
