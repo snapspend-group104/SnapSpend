@@ -23,6 +23,9 @@ struct AddExpenseView: View {
     // So editing an expense doesn't compress the same photo again
     @State private var photoChanged: Bool = false
 
+    // To save where the expense was added
+    @State private var locationManager = LocationManager()
+
     // Reading the receipt with OCR
     @State private var isScanning: Bool = false
     @State private var scanMessage: String?
@@ -100,6 +103,11 @@ struct AddExpenseView: View {
             }
             .onChange(of: selectedPhoto) {
                 loadSelectedPhoto()
+            }
+            .onAppear {
+                if expenseToEdit == nil {
+                    locationManager.requestLocation()
+                }
             }
             .onChange(of: receiptImage) {
                 photoChanged = true
@@ -200,7 +208,9 @@ struct AddExpenseView: View {
             category: category,
             date: date,
             receiptImage: photoChanged ? receiptImage?.compressedForUpload() : expenseToEdit?.receiptImage,
-            createdAt: expenseToEdit?.createdAt ?? .now
+            createdAt: expenseToEdit?.createdAt ?? .now,
+            latitude: expenseToEdit?.latitude ?? locationManager.location?.coordinate.latitude,
+            longitude: expenseToEdit?.longitude ?? locationManager.location?.coordinate.longitude
         )
 
         if expenseToEdit == nil {

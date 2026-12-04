@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import MapKit
 
 struct ExpenseDetailView: View {
 
@@ -54,6 +55,28 @@ struct ExpenseDetailView: View {
                 }
                 .padding()
                 .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+
+                if let latitude = current.latitude, let longitude = current.longitude {
+                    let coordinate = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Where you added it")
+                            .font(.headline)
+                        // The map doesn't move, so the pin is drawn on top, in the center
+                        Map(initialPosition: .region(MKCoordinateRegion(center: coordinate, latitudinalMeters: 800, longitudinalMeters: 800)), interactionModes: [])
+                            .overlay {
+                                Image(systemName: current.category.icon)
+                                    .font(.caption)
+                                    .foregroundStyle(.white)
+                                    .padding(8)
+                                    .background(Circle().fill(current.category.color))
+                                    .overlay(Circle().stroke(.white, lineWidth: 2))
+                                    .shadow(radius: 2)
+                            }
+                        .frame(height: 180)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .accessibilityIdentifier("expenseMap")
+                    }
+                }
 
                 Button(role: .destructive) {
                     showDeleteAlert = true
