@@ -21,18 +21,35 @@ struct SnapSpendApp: App {
         authManager = AuthManager()
     }
 
+    // The intro screen shows for a moment when the app opens
+    @State private var showSplash: Bool = true
+
     var body: some Scene {
         WindowGroup {
-            if authManager.user != nil {
+            ZStack {
+                if authManager.user != nil {
 
-                // There is a logged in user, show the tabs
-                MainTabView()
-                    .environment(authManager)
-            } else {
+                    // There is a logged in user, show the tabs
+                    MainTabView()
+                        .environment(authManager)
+                } else {
 
-                // No logged in user, show the login screen
-                LoginView()
-                    .environment(authManager)
+                    // No logged in user, show the login screen
+                    LoginView()
+                        .environment(authManager)
+                }
+
+                if showSplash {
+                    SplashView()
+                        .transition(.opacity)
+                        .zIndex(1)
+                }
+            }
+            .task {
+                try? await Task.sleep(for: .seconds(2))
+                withAnimation(.easeInOut(duration: 0.4)) {
+                    showSplash = false
+                }
             }
         }
     }
