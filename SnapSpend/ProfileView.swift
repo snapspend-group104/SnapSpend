@@ -14,6 +14,9 @@ struct ProfileView: View {
 
     // Monthly budget, saved on the phone (0 means no budget)
     @AppStorage("monthlyBudget") private var monthlyBudget: Double = 0
+    // What is typed in the budget field, it's saved while typing
+    @State private var budgetText: String = ""
+    @FocusState private var budgetFocused: Bool
 
     var body: some View {
         NavigationStack {
@@ -40,9 +43,13 @@ struct ProfileView: View {
                     HStack {
                         Text("Monthly budget")
                         Spacer()
-                        TextField("No budget", value: $monthlyBudget, format: .currency(code: "USD"))
+                        Text("$")
+                            .foregroundStyle(.secondary)
+                        TextField("0", text: $budgetText)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
+                            .frame(maxWidth: 100)
+                            .focused($budgetFocused)
                             .accessibilityIdentifier("budgetField")
                     }
                 } header: {
@@ -64,6 +71,21 @@ struct ProfileView: View {
                 }
             }
             .navigationTitle("Profile")
+            .onAppear {
+                budgetText = monthlyBudget > 0 ? String(format: "%g", monthlyBudget) : ""
+            }
+            .onChange(of: budgetText) {
+                monthlyBudget = Double(budgetText.replacingOccurrences(of: ",", with: ".")) ?? 0
+            }
+            .toolbar {
+                // The number pad doesn't have a return key
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        budgetFocused = false
+                    }
+                }
+            }
         }
     }
 }
