@@ -7,14 +7,40 @@ Group 104 - Rafael Eskinazi (Z23346103)
 
 COP 4655 - iOS Mobile App Development, Florida Atlantic University, Fall 2026
 
+## Video Presentation
+
+**Final demo presentation (4:29): [progress/final_demo.mp4](progress/final_demo.mp4)**
+
+It shows the running app, the Firebase backend, the AI feature working, a quick code walkthrough and the lessons I learned. If the class repo is not open for you, the same video is in the public copy: https://github.com/snapspend-group104/SnapSpend/blob/main/progress/final_demo.mp4
+
+### Final project requirements
+
+| Requirement | How SnapSpend does it | In the video |
+|---|---|---|
+| Login / Signup with a backend | Firebase Authentication (email + password), stays logged in | 0:09, 2:38 |
+| External API | [Frankfurter](https://frankfurter.dev) exchange rates: expenses in other currencies are converted to USD, and the AI uses it too | 1:10, 2:04 |
+| Backend for data and images | Cloud Firestore: one document per expense with the compressed receipt photo, live snapshot listener | 2:32, 2:59 (Firebase console) |
+| AI integration (FAU Trussed) | "Ask" tab: chat that calls the FAU Trussed gateway with **tool calls** over my app's data (`get_expenses`, `get_month_summary`) and `convert_currency` | 1:56, 2:04, code at 3:47 |
+| Splash screen with name and Z number | `SplashView` when the app opens | 0:05 |
+| Login / Signup screen | `LoginView`, `SignUpView` | 0:09 |
+| Summary page | Insights tab (Swift Charts donut by category) and the month total + budget at the top of Expenses | 1:44, 1:52 |
+| List view | Expenses tab | 0:33 |
+| Details view | Expense detail with receipt photo, amount paid and map | 1:31 |
+| More screens | Add / Edit Expense, Ask (AI), Profile | |
+| Extra: Maps and location | Core Location saves where the expense was added, MapKit shows it in the detail | 1:31 |
+| Extra: Camera | Take Photo opens the camera to take the receipt photo (needs a real iPhone, the simulator has no camera feed) | 1:02 |
+| API keys | The Trussed key is only in `Config/Secrets.xcconfig`, which is gitignored (see [How to run](#How-to-run)) | code slides |
+
 ## Table of Contents
 
-1. [Overview](#Overview)
-2. [Product Spec](#Product-Spec)
-3. [Wireframes](#Wireframes)
-4. [Schema](#Schema)
-5. [Build Progress](#Build-Progress)
-6. [Demo Video](#Demo-Video)
+1. [Video Presentation](#Video-Presentation)
+2. [Overview](#Overview)
+3. [Product Spec](#Product-Spec)
+4. [Wireframes](#Wireframes)
+5. [Schema](#Schema)
+6. [Build Progress](#Build-Progress)
+7. [AI Feature](#AI-Feature)
+8. [How to run](#How-to-run)
 
 ## Overview
 
@@ -55,12 +81,15 @@ SnapSpend is a personal expense tracker. Instead of typing every expense, the us
 - [x] App saves the location of the purchase and the detail screen shows it on a map
 - [x] User can search expenses by merchant and filter by category
 - [x] User can edit an expense after saving it
-- [ ] User can add an expense in another currency and it is converted to USD with a currency API
+- [x] User can add an expense in another currency and it is converted to USD with a currency API (Frankfurter)
+- [x] User can ask an AI assistant about their spending, the AI uses the app's data with tool calls (FAU Trussed)
 - [ ] User can export the month's expenses as a CSV file with the share sheet
 - [ ] App sends a notification when the user goes over 80% of the budget
 
 ### 2. Screen Archetypes
 
+- [x] **Splash Screen**
+  * App name, my name and Z number when the app opens
 - [x] **Login Screen**
   * User can log in
 - [x] **Sign Up Screen**
@@ -90,6 +119,7 @@ SnapSpend is a personal expense tracker. Instead of typing every expense, the us
 
 - [x] Expenses
 - [x] Insights
+- [x] Ask (AI assistant)
 - [x] Profile
 
 **Flow Navigation** (Screen to Screen)
@@ -154,6 +184,8 @@ The monthly budget is saved on the phone with `@AppStorage` (it is only a settin
 | receiptImage | Data    | compressed JPEG of the receipt photo               |
 | latitude     | Double? | (optional) where the expense was added             |
 | longitude    | Double? | (optional) where the expense was added             |
+| originalAmount   | Double? | (optional) amount on the receipt if it was another currency |
+| originalCurrency | String? | (optional) currency code, for example EUR          |
 | createdAt    | Date    | when the expense was saved                         |
 
 ### Networking
@@ -170,6 +202,10 @@ The monthly budget is saved on the phone with `@AppStorage` (it is only a settin
   - `[PUT]` edit the expense (same document id, `setData` replaces it)
   - `[DELETE]` delete the expense document
   - The map uses MapKit and the location saved with Core Location (no network calls from the app)
+- Add Expense Screen (other currency)
+  - `[GET] https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD` to convert the amount to USD (free, no API key)
+- Ask Screen (AI)
+  - `[POST] https://trussed.eng.fau.edu/provider/generic/chat/completions` with the conversation and the tool definitions, the app runs the tools the model asks for and sends the results back
 
 ## Build Progress
 
@@ -203,10 +239,35 @@ Done in Sprint 2:
 
 <img src="progress/sprint2_ocr.gif" width=300>
 
-## Demo Video
+### Final (Unit 10)
 
-Demo of the whole app (3:30, with captions): [progress/demo.mp4](progress/demo.mp4)
+- Splash screen with my name and Z number
+- Expenses in other currencies converted with the Frankfurter API
+- **Ask tab (AI):** see below
 
-If the class repo is not open for you, the same video is in the public copy of the repo: https://github.com/snapspend-group104/SnapSpend/blob/main/progress/demo.mp4
+## AI Feature
 
-The receipts in the video are test receipts I made for the demo, because the simulator doesn't have a camera.
+The **Ask** tab is an assistant about your own spending, using the FAU Trussed AI gateway like in Lab 7 (model `gpt-5.6-luna`).
+It is not a plain chat: the app sends tool definitions and the model calls them to get real data before answering.
+
+| Tool | What it does |
+|---|---|
+| `get_expenses` | the user's expenses from the app (filter by category, month or store) |
+| `get_month_summary` | this month's total, totals by category, the budget, what is left and the days left |
+| `convert_currency` | live exchange rate from the Frankfurter API |
+
+Example from the video: *"How much did I spend on food? Tell me in euros too"* → the model calls `get_expenses(category: Food)` and `convert_currency(30.53, USD, EUR)` and answers "$30.53, about €28.20". The tools that ran are shown above the answer.
+
+Code: `TrussedClient.swift` (request, retry for gateway timeouts, parsing `tool_calls`), `AssistantTools.swift` (tools and system prompt), `AssistantView.swift` (the loop: send, run tools, send results with `tool_call_id`, until the model answers).
+
+## How to run
+
+1. Open `SnapSpend.xcodeproj` in Xcode (iOS 17+). Firebase is added with Swift Package Manager.
+2. AI key: copy `Config/Secrets.xcconfig.example` to `Config/Secrets.xcconfig` and paste your key from the FAU Trussed AI Portal:
+   ```
+   TRUSSED_API_KEY = your-key
+   ```
+   `Config/Secrets.xcconfig` is in `.gitignore`, so the key never goes to GitHub. `Project.xcconfig` includes it and `Config/Info.plist` passes it to the app, `TrussedClient` reads it with `Bundle.main`.
+3. Run on a simulator or an iPhone. To try the OCR on the simulator, drag a receipt photo into the simulator and choose it from the library.
+
+The receipts in the videos are test receipts I made, because the simulator doesn't have a camera.
