@@ -13,6 +13,9 @@
 
 /* Begin PBXFileReference section */
 		11670B06FCE697258A1BAECC /* SnapSpend.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SnapSpend.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AB00000000000000000000C1 /* Project.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Project.xcconfig; sourceTree = "<group>"; };
+		AB00000000000000000000C3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AB00000000000000000000C4 /* Secrets.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text; path = Secrets.xcconfig.example; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -40,6 +43,7 @@
 			isa = PBXGroup;
 			children = (
 				34E091B2F70AD96F53B8990B /* SnapSpend */,
+				AB00000000000000000000C2 /* Config */,
 				3855B6E8CB23CC39BD8EE5EE /* Products */,
 			);
 			sourceTree = "<group>";
@@ -50,6 +54,16 @@
 				11670B06FCE697258A1BAECC /* SnapSpend.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		AB00000000000000000000C2 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				AB00000000000000000000C1 /* Project.xcconfig */,
+				AB00000000000000000000C4 /* Secrets.xcconfig.example */,
+				AB00000000000000000000C3 /* Info.plist */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -258,7 +272,9 @@
 		};
 		132F3155CD6DC0ACDDB5C02B /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = AB00000000000000000000C1 /* Project.xcconfig */;
 			buildSettings = {
+				INFOPLIST_FILE = Config/Info.plist;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
@@ -288,7 +304,9 @@
 		};
 		979D77E273111007F41380D2 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = AB00000000000000000000C1 /* Project.xcconfig */;
 			buildSettings = {
+				INFOPLIST_FILE = Config/Info.plist;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;

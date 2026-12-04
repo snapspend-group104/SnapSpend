@@ -1,0 +1,6 @@
+// Build settings for the Trussed AI gateway.
+// The key is NOT here: put it in Config/Secrets.xcconfig (gitignored), copy Secrets.xcconfig.example.
+TRUSSED_API_KEY =
+TRUSSED_MODEL = gpt-5.6-luna
+
+#include? "Secrets.xcconfig"

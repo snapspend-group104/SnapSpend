@@ -6,3 +6,6 @@ xcuserdata/
 
 # macOS
 .DS_Store
+
+# Trussed AI key (never commit it)
+Config/Secrets.xcconfig
