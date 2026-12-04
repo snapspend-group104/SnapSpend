@@ -78,8 +78,10 @@ struct AddExpenseView: View {
 
                 Section("Details") {
                     HStack {
-                        Text(currency == "USD" ? "$" : currency)
-                            .foregroundStyle(.secondary)
+                        if currency == "USD" {
+                            Text("$")
+                                .foregroundStyle(.secondary)
+                        }
                         TextField("Amount", text: $amountText)
                             .keyboardType(.decimalPad)
                             .accessibilityIdentifier("amountField")
