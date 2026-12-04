@@ -14,6 +14,21 @@ struct ExpensesView: View {
     // Shows the Add Expense sheet
     @State private var showAddExpense: Bool = false
 
+    // Search by store and filter by category
+    @State private var searchText: String = ""
+    @State private var categoryFilter: Category?
+
+    private var filteredExpenses: [Expense] {
+        expenseManager.expenses.filter { expense in
+            (categoryFilter == nil || expense.category == categoryFilter)
+                && (searchText.isEmpty || expense.merchant.localizedCaseInsensitiveContains(searchText))
+        }
+    }
+
+    private var isFiltering: Bool {
+        !searchText.isEmpty || categoryFilter != nil
+    }
+
     // Set in the Profile tab
     @AppStorage("monthlyBudget") private var monthlyBudget: Double = 0
 
@@ -51,28 +66,44 @@ struct ExpensesView: View {
                     .padding(.vertical, 6)
                 }
 
-                Section("Recent") {
+                Section(isFiltering ? "Results" : "Recent") {
                     if expenseManager.expenses.isEmpty {
                         ContentUnavailableView("No expenses yet", systemImage: "doc.text.viewfinder", description: Text("Tap + to snap your first receipt."))
+                    } else if filteredExpenses.isEmpty {
+                        ContentUnavailableView.search(text: searchText)
                     }
 
-                    ForEach(expenseManager.expenses) { expense in
+                    ForEach(filteredExpenses) { expense in
                         NavigationLink(value: expense) {
                             ExpenseRow(expense: expense)
                         }
                     }
                     .onDelete { indexSet in
                         for index in indexSet {
-                            expenseManager.deleteExpense(expenseManager.expenses[index])
+                            expenseManager.deleteExpense(filteredExpenses[index])
                         }
                     }
                 }
             }
             .navigationTitle("Expenses")
+            .searchable(text: $searchText, prompt: "Search stores")
             .navigationDestination(for: Expense.self) { expense in
                 ExpenseDetailView(expense: expense)
             }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
+                        Picker("Category", selection: $categoryFilter) {
+                            Text("All categories").tag(Category?.none)
+                            ForEach(Category.allCases) { category in
+                                Label(category.rawValue, systemImage: category.icon).tag(Category?.some(category))
+                            }
+                        }
+                    } label: {
+                        Image(systemName: categoryFilter == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                    }
+                    .accessibilityIdentifier("filterButton")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showAddExpense = true
