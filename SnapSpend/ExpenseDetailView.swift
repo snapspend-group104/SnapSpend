@@ -12,15 +12,23 @@ struct ExpenseDetailView: View {
     @Environment(ExpenseManager.self) var expenseManager
     @Environment(\.dismiss) private var dismiss
 
+    // The expense that was tapped in the list
     let expense: Expense
 
     // Shows the alert to confirm deleting
     @State private var showDeleteAlert: Bool = false
+    // Shows the edit sheet
+    @State private var showEdit: Bool = false
+
+    // The latest version of the expense, so the screen updates after editing it
+    private var current: Expense {
+        expenseManager.expenses.first { $0.id == expense.id } ?? expense
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if let data = expense.receiptImage, let image = UIImage(data: data) {
+                if let data = current.receiptImage, let image = UIImage(data: data) {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFit()
@@ -33,16 +41,16 @@ struct ExpenseDetailView: View {
                         .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
                 }
 
-                Text(expense.amount, format: .currency(code: "USD"))
+                Text(current.amount, format: .currency(code: "USD"))
                     .font(.system(size: 40, weight: .bold, design: .rounded))
 
                 VStack(alignment: .leading, spacing: 10) {
-                    LabeledContent("Merchant", value: expense.merchant)
+                    LabeledContent("Merchant", value: current.merchant)
                     LabeledContent("Category") {
-                        Label(expense.category.rawValue, systemImage: expense.category.icon)
-                            .foregroundStyle(expense.category.color)
+                        Label(current.category.rawValue, systemImage: current.category.icon)
+                            .foregroundStyle(current.category.color)
                     }
-                    LabeledContent("Date", value: expense.date.formatted(date: .long, time: .omitted))
+                    LabeledContent("Date", value: current.date.formatted(date: .long, time: .omitted))
                 }
                 .padding()
                 .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
@@ -61,11 +69,20 @@ struct ExpenseDetailView: View {
             }
             .padding()
         }
-        .navigationTitle(expense.merchant)
+        .navigationTitle(current.merchant)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            Button("Edit") {
+                showEdit = true
+            }
+            .accessibilityIdentifier("editExpenseButton")
+        }
+        .sheet(isPresented: $showEdit) {
+            AddExpenseView(expenseToEdit: current)
+        }
         .alert("Delete this expense?", isPresented: $showDeleteAlert) {
             Button("Delete", role: .destructive) {
-                expenseManager.deleteExpense(expense)
+                expenseManager.deleteExpense(current)
                 dismiss()
             }
             Button("Cancel", role: .cancel) { }

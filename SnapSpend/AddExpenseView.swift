@@ -14,9 +14,14 @@ struct AddExpenseView: View {
     @Environment(ExpenseManager.self) var expenseManager
     @Environment(\.dismiss) private var dismiss
 
+    // nil when adding a new expense, the expense when editing one
+    var expenseToEdit: Expense?
+
     @State private var receiptImage: UIImage?
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var showCamera: Bool = false
+    // So editing an expense doesn't compress the same photo again
+    @State private var photoChanged: Bool = false
 
     // Reading the receipt with OCR
     @State private var isScanning: Bool = false
@@ -29,6 +34,21 @@ struct AddExpenseView: View {
 
     private var amount: Double? {
         Double(amountText.replacingOccurrences(of: ",", with: "."))
+    }
+
+    init(expenseToEdit: Expense? = nil) {
+        self.expenseToEdit = expenseToEdit
+
+        // When editing, the form starts with the values of the expense
+        if let expense = expenseToEdit {
+            _amountText = State(initialValue: String(format: "%.2f", expense.amount))
+            _merchant = State(initialValue: expense.merchant)
+            _category = State(initialValue: expense.category)
+            _date = State(initialValue: expense.date)
+            if let data = expense.receiptImage {
+                _receiptImage = State(initialValue: UIImage(data: data))
+            }
+        }
     }
 
     private var canSave: Bool {
@@ -61,7 +81,7 @@ struct AddExpenseView: View {
                     DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
                 }
             }
-            .navigationTitle("New Expense")
+            .navigationTitle(expenseToEdit == nil ? "New Expense" : "Edit Expense")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -82,6 +102,7 @@ struct AddExpenseView: View {
                 loadSelectedPhoto()
             }
             .onChange(of: receiptImage) {
+                photoChanged = true
                 scanReceipt()
             }
             .fullScreenCover(isPresented: $showCamera) {
@@ -172,16 +193,21 @@ struct AddExpenseView: View {
         guard let amount, let userId = authManager.userId else { return }
 
         let expense = Expense(
-            id: UUID().uuidString,
+            id: expenseToEdit?.id ?? UUID().uuidString,
             userId: userId,
             merchant: merchant.trimmingCharacters(in: .whitespaces),
             amount: amount,
             category: category,
             date: date,
-            receiptImage: receiptImage?.compressedForUpload(),
-            createdAt: .now
+            receiptImage: photoChanged ? receiptImage?.compressedForUpload() : expenseToEdit?.receiptImage,
+            createdAt: expenseToEdit?.createdAt ?? .now
         )
-        expenseManager.addExpense(expense)
+
+        if expenseToEdit == nil {
+            expenseManager.addExpense(expense)
+        } else {
+            expenseManager.updateExpense(expense)
+        }
         dismiss()
     }
 }

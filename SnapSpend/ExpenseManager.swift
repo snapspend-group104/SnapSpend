@@ -81,6 +81,22 @@ class ExpenseManager {
         }
     }
 
+    // Same document id, so setData replaces the old expense
+    func updateExpense(_ expense: Expense) {
+        if isMocked {
+            if let index = expenses.firstIndex(where: { $0.id == expense.id }) {
+                expenses[index] = expense
+            }
+            return
+        }
+
+        do {
+            try dataBase.collection("expenses").document(expense.id).setData(from: expense)
+        } catch {
+            print("Error updating expense: \(error)")
+        }
+    }
+
     func deleteExpense(_ expense: Expense) {
         if isMocked {
             expenses.removeAll { $0.id == expense.id }
