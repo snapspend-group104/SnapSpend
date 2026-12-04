@@ -14,6 +14,20 @@ struct ExpensesView: View {
     // Shows the Add Expense sheet
     @State private var showAddExpense: Bool = false
 
+    // Set in the Profile tab
+    @AppStorage("monthlyBudget") private var monthlyBudget: Double = 0
+
+    private var budgetUsed: Double {
+        expenseManager.thisMonthTotal / monthlyBudget
+    }
+
+    // Green while there is room, orange after 80%, red when it's over
+    private var budgetColor: Color {
+        if budgetUsed > 1 { return .red }
+        if budgetUsed > 0.8 { return .orange }
+        return .green
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -28,6 +42,11 @@ struct ExpensesView: View {
                         Text("\(expenseManager.thisMonthExpenses.count) expenses this month")
                             .font(.caption)
                             .foregroundStyle(.secondary)
+
+                        if monthlyBudget > 0 {
+                            budgetBar
+                                .padding(.top, 8)
+                        }
                     }
                     .padding(.vertical, 6)
                 }
@@ -66,6 +85,28 @@ struct ExpensesView: View {
             .sheet(isPresented: $showAddExpense) {
                 AddExpenseView()
             }
+        }
+    }
+
+    private var budgetBar: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ProgressView(value: min(budgetUsed, 1))
+                .tint(budgetColor)
+
+            let left = monthlyBudget - expenseManager.thisMonthTotal
+            HStack {
+                if left >= 0 {
+                    Text("\(left.formatted(.currency(code: "USD"))) left")
+                } else {
+                    Text("\((-left).formatted(.currency(code: "USD"))) over budget")
+                        .foregroundStyle(.red)
+                }
+                Spacer()
+                Text("of \(monthlyBudget.formatted(.currency(code: "USD")))")
+                    .foregroundStyle(.secondary)
+            }
+            .font(.caption.bold())
+            .accessibilityIdentifier("budgetText")
         }
     }
 }

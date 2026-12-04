@@ -12,6 +12,9 @@ struct ProfileView: View {
     @Environment(AuthManager.self) var authManager
     @Environment(ExpenseManager.self) var expenseManager
 
+    // Monthly budget, saved on the phone (0 means no budget)
+    @AppStorage("monthlyBudget") private var monthlyBudget: Double = 0
+
     var body: some View {
         NavigationStack {
             List {
@@ -31,6 +34,21 @@ struct ProfileView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
+                }
+
+                Section {
+                    HStack {
+                        Text("Monthly budget")
+                        Spacer()
+                        TextField("No budget", value: $monthlyBudget, format: .currency(code: "USD"))
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .accessibilityIdentifier("budgetField")
+                    }
+                } header: {
+                    Text("Budget")
+                } footer: {
+                    Text("The Expenses tab shows how much is left this month. Leave it at $0 to turn it off.")
                 }
 
                 Section {
