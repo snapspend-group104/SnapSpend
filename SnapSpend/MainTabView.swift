@@ -30,6 +30,11 @@ struct MainTabView: View {
                     Label("Insights", systemImage: "chart.pie")
                 }
 
+            AssistantView()
+                .tabItem {
+                    Label("Ask", systemImage: "sparkles")
+                }
+
             ProfileView()
                 .tabItem {
                     Label("Profile", systemImage: "person.crop.circle")
