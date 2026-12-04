@@ -42,8 +42,15 @@ struct ExpenseDetailView: View {
                         .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
                 }
 
-                Text(current.amount, format: .currency(code: "USD"))
-                    .font(.system(size: 40, weight: .bold, design: .rounded))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(current.amount, format: .currency(code: "USD"))
+                        .font(.system(size: 40, weight: .bold, design: .rounded))
+                    if let original = current.originalAmount, let code = current.originalCurrency {
+                        Text("Paid \(original.formatted(.currency(code: code))) (converted to USD)")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
 
                 VStack(alignment: .leading, spacing: 10) {
                     LabeledContent("Merchant", value: current.merchant)

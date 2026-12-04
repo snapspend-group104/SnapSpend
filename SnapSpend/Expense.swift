@@ -72,6 +72,9 @@ struct Expense: Identifiable, Codable, Hashable {
     // Where the expense was added, nil if the user didn't share the location
     var latitude: Double? = nil
     var longitude: Double? = nil
+    // If it was paid in another currency, what was on the receipt (amount is always in USD)
+    var originalAmount: Double? = nil
+    var originalCurrency: String? = nil
 }
 
 // Mocked expenses for the previews

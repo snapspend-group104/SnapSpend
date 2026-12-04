@@ -35,6 +35,11 @@ struct AddExpenseView: View {
     @State private var category: Category = .food
     @State private var date: Date = .now
 
+    // Currency of the receipt, it's converted to USD with the Frankfurter API
+    @State private var currency: String = "USD"
+    @State private var amountInUSD: Double?
+    @State private var rateError: String?
+
     private var amount: Double? {
         Double(amountText.replacingOccurrences(of: ",", with: "."))
     }
@@ -48,6 +53,11 @@ struct AddExpenseView: View {
             _merchant = State(initialValue: expense.merchant)
             _category = State(initialValue: expense.category)
             _date = State(initialValue: expense.date)
+            if let original = expense.originalAmount, let code = expense.originalCurrency {
+                _amountText = State(initialValue: String(format: "%.2f", original))
+                _currency = State(initialValue: code)
+                _amountInUSD = State(initialValue: expense.amount)
+            }
             if let data = expense.receiptImage {
                 _receiptImage = State(initialValue: UIImage(data: data))
             }
@@ -56,6 +66,7 @@ struct AddExpenseView: View {
 
     private var canSave: Bool {
         amount != nil && !merchant.trimmingCharacters(in: .whitespaces).isEmpty
+            && (currency == "USD" || amountInUSD != nil)
     }
 
     var body: some View {
@@ -67,11 +78,33 @@ struct AddExpenseView: View {
 
                 Section("Details") {
                     HStack {
-                        Text("$")
+                        Text(currency == "USD" ? "$" : currency)
                             .foregroundStyle(.secondary)
                         TextField("Amount", text: $amountText)
                             .keyboardType(.decimalPad)
                             .accessibilityIdentifier("amountField")
+                        Picker("Currency", selection: $currency) {
+                            ForEach(CurrencyService.currencies, id: \.self) { code in
+                                Text(code).tag(code)
+                            }
+                        }
+                        .labelsHidden()
+                        .fixedSize()
+                        .accessibilityIdentifier("currencyPicker")
+                    }
+                    if currency != "USD" {
+                        if let amountInUSD {
+                            Label("\(amountInUSD.formatted(.currency(code: "USD"))) with today's rate", systemImage: "arrow.left.arrow.right")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .accessibilityIdentifier("convertedAmount")
+                        } else if let rateError {
+                            Text(rateError)
+                                .font(.footnote)
+                                .foregroundStyle(.red)
+                        } else {
+                            ProgressView()
+                        }
                     }
                     TextField("Merchant", text: $merchant)
                         .accessibilityIdentifier("merchantField")
@@ -108,6 +141,9 @@ struct AddExpenseView: View {
                 if expenseToEdit == nil {
                     locationManager.requestLocation()
                 }
+            }
+            .task(id: "\(amountText)-\(currency)") {
+                await convertToUSD()
             }
             .onChange(of: receiptImage) {
                 photoChanged = true
@@ -197,20 +233,44 @@ struct AddExpenseView: View {
         }
     }
 
+    // Asks the Frankfurter API how much the amount is in dollars
+    private func convertToUSD() async {
+        rateError = nil
+        guard currency != "USD", let amount else {
+            amountInUSD = nil
+            return
+        }
+        // Wait a moment so it doesn't call the API for every number typed
+        try? await Task.sleep(for: .milliseconds(400))
+        guard !Task.isCancelled else { return }
+
+        do {
+            amountInUSD = try await CurrencyService.convert(amount, from: currency, to: "USD")
+        } catch {
+            if !Task.isCancelled {
+                amountInUSD = nil
+                rateError = error.localizedDescription
+            }
+        }
+    }
+
     private func save() {
         guard let amount, let userId = authManager.userId else { return }
+        let isUSD = currency == "USD"
 
         let expense = Expense(
             id: expenseToEdit?.id ?? UUID().uuidString,
             userId: userId,
             merchant: merchant.trimmingCharacters(in: .whitespaces),
-            amount: amount,
+            amount: isUSD ? amount : (amountInUSD ?? amount),
             category: category,
             date: date,
             receiptImage: photoChanged ? receiptImage?.compressedForUpload() : expenseToEdit?.receiptImage,
             createdAt: expenseToEdit?.createdAt ?? .now,
             latitude: expenseToEdit?.latitude ?? locationManager.location?.coordinate.latitude,
-            longitude: expenseToEdit?.longitude ?? locationManager.location?.coordinate.longitude
+            longitude: expenseToEdit?.longitude ?? locationManager.location?.coordinate.longitude,
+            originalAmount: isUSD ? nil : amount,
+            originalCurrency: isUSD ? nil : currency
         )
 
         if expenseToEdit == nil {
