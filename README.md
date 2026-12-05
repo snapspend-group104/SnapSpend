@@ -11,7 +11,7 @@ COP 4655 - iOS Mobile App Development, Florida Atlantic University, Fall 2026
 
 **Final demo presentation with my narration (4:47): [progress/final_demo.mp4](progress/final_demo.mp4)**
 
-It shows the running app, the Firebase backend, the AI feature working, a quick code walkthrough and the lessons I learned. If the class repo is not open for you, the same video is in the public copy: https://github.com/snapspend-group104/SnapSpend/blob/main/progress/final_demo.mp4
+It shows the running app, the Firebase backend, the AI feature working, a quick code walkthrough and the lessons I learned.
 
 ### Final project requirements
 
@@ -210,11 +210,9 @@ The monthly budget is saved on the phone with `@AppStorage` (it is only a settin
 
 ## Sprint Planning
 
-CodePath asked us to create a GitHub organization for the group project, so the sprint planning lives in my team org **snapspend-group104** (the code is the same in this class repo and in [snapspend-group104/SnapSpend](https://github.com/snapspend-group104/SnapSpend)):
-
-- **Project board:** [SnapSpend Sprint Board](https://github.com/orgs/snapspend-group104/projects/1) (public)
-- **Milestones:** [Sprint 1, Sprint 2, Sprint 3](https://github.com/snapspend-group104/SnapSpend/milestones)
-- **Issues:** [19 issues created from the user stories](https://github.com/snapspend-group104/SnapSpend/issues?q=is%3Aissue), each one assigned to me (I'm the only member of Group 104) and added to a sprint
+- **Project board:** [final-project-reskinazi2015](https://github.com/orgs/FAU-Fall2026-iOS-Mobile-App/projects/50)
+- **Milestones:** [Sprint 1, Sprint 2, Sprint 3](https://github.com/FAU-Fall2026-iOS-Mobile-App/final-project-reskinazi2015/milestones)
+- **Issues:** [19 issues created from the user stories](https://github.com/FAU-Fall2026-iOS-Mobile-App/final-project-reskinazi2015/issues?q=is%3Aissue), each one assigned to me and added to a sprint milestone
 
 | Sprint | Unit | Issues |
 |---|---|---|
@@ -238,7 +236,7 @@ Issues (each one assigned and in its sprint milestone):
 
 ### Sprint 1 (Milestone 2)
 
-Done in Sprint 1 (issues and progress are on the [SnapSpend Sprint Board](https://github.com/orgs/snapspend-group104/projects/1)):
+Done in Sprint 1 (issues and progress are on the [project board](https://github.com/orgs/FAU-Fall2026-iOS-Mobile-App/projects/50)):
 
 - Sign up, log in and log out with Firebase Authentication, the user stays logged in after closing the app
 - Expenses saved in Firestore, each user only sees their own expenses
